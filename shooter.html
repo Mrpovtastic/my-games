@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Square Showdown</title>
+    <style>
+        body { margin: 0; background: #1a1a1a; color: white; font-family: sans-serif; overflow: hidden; }
+        canvas { display: block; background: #000; margin: 20px auto; border: 2px solid #333; }
+        .ui { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="ui">
+        <h1>Square Showdown</h1>
+        <p>WASD to Move | Click to Shoot</p>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 800;
+        canvas.height = 600;
+
+        let player = { x: 400, y: 300, size: 20, color: "#00ff00", speed: 5 };
+        let bullets = [];
+        let keys = {};
+
+        // Track keys
+        window.addEventListener("keydown", e => keys[e.code] = true);
+        window.addEventListener("keyup", e => keys[e.code] = false);
+
+        // Shooting logic
+        window.addEventListener("mousedown", e => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            // Calculate angle towards mouse
+            const angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+            
+            bullets.push({
+                x: player.x,
+                y: player.y,
+                vx: Math.cos(angle) * 10,
+                vy: Math.sin(angle) * 10
+            });
+        });
+
+        function update() {
+            // Movement
+            if (keys["KeyW"]) player.y -= player.speed;
+            if (keys["KeyS"]) player.y += player.speed;
+            if (keys["KeyA"]) player.x -= player.speed;
+            if (keys["KeyD"]) player.x += player.speed;
+
+            // Bullet logic
+            bullets.forEach((b, i) => {
+                b.x += b.vx;
+                b.y += b.vy;
+                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
+                    bullets.splice(i, 1);
+                }
+            });
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Player
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x - 10, player.y - 10, player.size, player.size);
+
+            // Draw Bullets
+            ctx.fillStyle = "yellow";
+            bullets.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        update();
+    </script>
+</body>
+</html>
